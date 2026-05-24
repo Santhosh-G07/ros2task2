@@ -1,0 +1,197 @@
+🤖 ROS 2 Service: Vending Machine
+🎯 Project Objective
+
+Create a ROS 2 vending machine service using a custom .srv file.
+
+The client sends:
+1. Item name
+2. Amount entered
+
+The server checks:
+- If the item exists
+- If payment is exact
+- If user overpaid
+- If user underpaid
+
+Then the server responds with:
+- Success/failure message
+- Change amount
+- Remaining amount if insufficient money
+
+🧠 Core Concepts
+
+This project uses five important ROS 2 concepts:
+
+1. 🧠 Service Server
+   The vending machine server waits for requests from users.
+
+2. 📤 Service Client
+   The client sends item name and money to the server.
+
+3. 🔄 Service Communication
+   Request → Processing → Response
+
+4. 📄 Custom .srv File
+   Defines the request and response format.
+
+5. 📚 Dictionary
+   Stores vending machine menu and prices.
+
+📁 Workspace Structure
+
+ros2_ws/
+└── src/
+    └── vending_machine/
+        ├── package.xml
+        ├── setup.py
+        ├── srv/
+        │   └── VendingMachine.srv
+        └── vending_machine/
+            ├── __init__.py
+            ├── server.py
+            └── client.py
+
+📄 Custom Service File
+
+VendingMachine.srv
+
+Request:
+string item
+int32 amount
+
+Response:
+bool success
+string message
+int32 change
+int32 remaining
+
+🧾 Hardcoded Menu
+
+The menu is stored using a Python dictionary.
+
+Example:
+
+menu = {
+    "chips": 20,
+    "cola": 35,
+    "juice": 25,
+    "cookies": 15
+}
+
+Left side  → Item name
+Right side → Price
+
+🛠️ Step-by-Step Recreation Guide
+
+Step 1: Create Workspace and Package
+
+mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
+
+ros2 pkg create --build-type ament_python vending_machine --dependencies rclpy
+
+Step 2: Create srv Folder
+
+Inside vending_machine package:
+
+mkdir srv
+
+Create:
+VendingMachine.srv
+
+Step 3: Write Server Node
+
+server.py:
+- Creates service
+- Stores menu using dictionary
+- Checks all conditions
+- Sends proper response
+
+Cases handled:
+1. Item not available
+2. Exact payment
+3. Overpaid
+4. Underpaid
+
+Step 4: Write Client Node
+
+client.py:
+- Sends item and amount
+- Receives response
+- Prints results
+
+Step 5: Register Scripts
+
+Edit setup.py and add:
+
+entry_points={
+    'console_scripts': [
+        'server = vending_machine.server:main',
+        'client = vending_machine.client:main',
+    ],
+},
+
+Step 6: Build Package
+
+cd ~/ros2_ws
+
+colcon build --packages-select vending_machine
+
+🚀 Running the Project
+
+Open two terminals.
+
+In BOTH terminals:
+
+cd ~/ros2_ws
+
+source install/setup.bash
+
+▶️ Terminal 1
+
+Run server:
+
+ros2 run vending_machine server
+
+▶️ Terminal 2
+
+Run client examples:
+
+1. Exact Payment
+
+ros2 run vending_machine client chips 20
+
+2. Overpaid
+
+ros2 run vending_machine client cola 50
+
+3. Underpaid
+
+ros2 run vending_machine client juice 10
+
+4. Invalid Item
+
+ros2 run vending_machine client burger 30
+
+✅ Expected Behavior
+
+Exact Payment:
+- Item dispensed
+- Thank you message
+
+Overpaid:
+- Item dispensed
+- Change returned
+
+Underpaid:
+- Remaining amount shown
+
+Invalid Item:
+- Item not found message
+
+🎥 Screen Recording
+
+The screen recording should show:
+1. Server running
+2. All 4 client test cases
+3. Responses printed correctly
